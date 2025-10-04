@@ -3,6 +3,7 @@ import joblib
 import os
 import string
 import nltk
+import gdown
 from nltk.corpus import stopwords
 from nltk.stem.porter import PorterStemmer
 
@@ -13,11 +14,29 @@ stop_words = set(stopwords.words('english'))
 # --- File Path Setup ---
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
-# Models are in the project root, so go one level up
+# Save models in parent folder for compatibility
 VECTORIZER_PATH = os.path.join(BASE_DIR, "..", "vectorizer.pkl")
 MODEL_PATH = os.path.join(BASE_DIR, "..", "model.pkl")
 
-# --- Model Loading ---
+# --- Google Drive File IDs ---
+MODEL_FILE_ID = "1eo62YyJkMrNfWEPepPyj_1ZyxNKZNxnD"
+VECTORIZER_FILE_ID = "YOUR_VECTORIZER_FILE_ID"  # ⬅️ replace this with your vectorizer link ID
+
+# --- Download Function ---
+def download_from_drive(file_id, dest_path):
+    """Download model/vectorizer from Google Drive if not already present"""
+    if not os.path.exists(dest_path):
+        print(f"Downloading {os.path.basename(dest_path)} from Google Drive...")
+        url = f"https://drive.google.com/uc?id={file_id}"
+        gdown.download(url, dest_path, quiet=False)
+    else:
+        print(f"{os.path.basename(dest_path)} already exists, skipping download.")
+
+# --- Download Required Files ---
+download_from_drive(MODEL_FILE_ID, MODEL_PATH)
+download_from_drive(VECTORIZER_FILE_ID, VECTORIZER_PATH)
+
+# --- Load Models ---
 try:
     tfidf = joblib.load(VECTORIZER_PATH)
     model = joblib.load(MODEL_PATH)

@@ -1,1 +1,6 @@
 myenv
+__pycache__/
+*.pkl
+myenv/
+.env
+
